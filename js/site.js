@@ -186,6 +186,6 @@ const intro=()=>{
   later(()=>loader.classList.add('done'),2700);later(leave,4000);
 };
 loader.addEventListener('click',leave);$('replay').addEventListener('click',intro);
-let seen=false;try{seen=sessionStorage.getItem('intro');sessionStorage.setItem('intro','1')}catch{}
-if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)intro();
+// it plays on every visit to the home page and on every reload of any page; a direct link to a page (the menu QR code, for example) opens at once
+if(document.documentElement.classList.contains('wait')){history.scrollRestoration='manual';scrollTo(0,0);intro();document.documentElement.classList.remove('wait')}
 }

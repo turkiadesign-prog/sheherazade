@@ -359,3 +359,6 @@ body.olive.stuck .nav{background-color:var(--olive)}body.olive .nav{--g:var(--ol
 #up{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:46px;height:46px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--mist);color:var(--indigo);box-shadow:0 0 0 1px #16153640,0 4px 16px #0005;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,transform .35s var(--ease),visibility .35s,background .25s}
 #up.on{opacity:1;visibility:visible;transform:none}#up:hover{background:var(--pale)}body[data-v=nutrition] #up{background:var(--indigo);color:var(--pale)}
 @media(max-width:860px){body[data-v=home] #up{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 58px)}}
+
+/* before the intro starts: its light blue covers the page, so the page never flashes first (it clears by itself if anything goes wrong) */
+html.wait body::before{content:"";position:fixed;inset:0;z-index:9;background:var(--mist);animation:unveil 0s 8s forwards}@keyframes unveil{to{visibility:hidden}}
