@@ -110,7 +110,16 @@ const views=all('[data-view]'), names=views.map(v=>v.dataset.view);
 const tabs=()=>{const n=body.dataset.v;document.querySelector('.tabs').hidden=['reservations','menu','nutrition','contact','story'].includes(n)||(n==='home'&&scrollY<620)};
 addEventListener('scroll',tabs,{passive:true});
 // the menu's bird frame is fetched and unpacked early, so it is there when the page opens
-const art=new Image();art.src=matchMedia('(max-width:700px)').matches?'img/frame-phone.webp':'img/frame.webp';const ready=art.decode().catch(()=>{});
+const big=matchMedia('(min-width:701px)'), tab=matchMedia('(pointer:coarse)').matches, art=new Image();
+// tablets and computers: a real picture inside the frame. Tablets get a lighter copy; if a file does not arrive or cannot be unpacked, the next one is tried
+const files=tab?['frame-tablet.webp','frame-tablet.webp?again','frame.png','frame.png?again']:['frame.webp','frame.webp?again','frame.png'];let nth=0;
+const other=()=>{if(++nth<files.length)setTimeout(()=>{art.src='img/'+files[nth]},nth*400)};
+const hang=()=>{if(big.matches&&!art.isConnected){art.alt='';art.className='art-f';art.onerror=other;art.src='img/'+files[nth];document.getElementById('frame-food').prepend(art)}};
+hang();big.addEventListener('change',hang);if(!big.matches)art.src='img/frame-phone.webp';
+// opening the menu, or coming back to the tab or a connection, gives a frame that failed another chance
+const recheck=()=>{if(art.isConnected&&art.complete&&!art.naturalWidth){nth=0;art.src='img/'+files[0]+'?'+Date.now()}};
+['hashchange','online','pageshow'].forEach(e=>addEventListener(e,recheck));document.addEventListener('visibilitychange',recheck);
+const ready=art.decode().catch(()=>{});
 const show=first=>{
   const h=location.hash.slice(1).replace(/^food$/,'menu'), n=names.includes(h)?h:'home';
   views.forEach(v=>v.hidden=v.dataset.view!==n);

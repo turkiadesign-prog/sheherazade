@@ -341,3 +341,7 @@ body[data-v=contact]{background:var(--cinnamon) url(../img/paper.webp) 0 0/205px
 /* one sheet of paper texture over the ground and the logo, under the text */
 .foot::before{content:"";position:absolute;inset:0;z-index:1;background:url(../img/paper.webp) 0 0/205px;pointer-events:none}.foot .cols,.foot .legal{position:relative;z-index:2}
 @media(max-width:860px){.frond{left:-20vw}}
+
+/* tablets and computers: the bird frame is a real picture, so it can be tried again if it fails to load */
+.art-f{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none}
+@media(min-width:701px){.frame{background:none}}@media(max-width:700px){.art-f{display:none}}
