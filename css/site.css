@@ -362,3 +362,6 @@ body.olive.stuck .nav{background-color:var(--olive)}body.olive .nav{--g:var(--ol
 
 /* before the intro starts: its light blue covers the page, so the page never flashes first (it clears by itself if anything goes wrong) */
 html.wait body::before{content:"";position:fixed;inset:0;z-index:9;background:var(--mist);animation:unveil 0s 8s forwards}@keyframes unveil{to{visibility:hidden}}
+
+/* reservations: the poster's fern is alive before the card opens; the drawing itself steps aside for it */
+.bk.alive #fern{visibility:hidden}.bk.alive #wrap{visibility:visible}
