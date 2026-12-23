@@ -20,11 +20,13 @@ let U=0;while(U<N&&seg[U]<-.12)U++; // from here the stem lies over the card and
 const turn=seg.map((a,i)=>i?a-seg[i-1]:a);
 const mix=(a,b,t)=>a+(b-a)*t, clamp=t=>Math.max(0,Math.min(1,t)), io=t=>(t=clamp(t),t*t*t*(t*(6*t-15)+10)), out=t=>1-Math.pow(1-clamp(t),3);
 
-let gl,prog,L={},ok=false,geo,p=0,raf=0;
+let gl,art,prog,L={},ok=false,geo,p=0,raf=0;
+cv.addEventListener('webglcontextlost',()=>{ok=false;gl=null}); // the card then opens without the moving fern
 const cols=2*M+1, strip=(N+1)*cols, verts=new Float32Array((strip+EYE.length)*4), idx=[];
 for(let i=0;i<N;i++)for(let j=0;j<cols-1;j++){const a=i*cols+j,b=a+cols;idx.push(a,b,a+1,a+1,b,b+1)}
 for(let i=1;i<EYE.length;i++)idx.push(strip,strip+i,strip+(i%(EYE.length-1))+1);
 const start=()=>{
+  if(ok&&!picture.good(gl,art)){ok=false;gl=null}
   if(ok||gl===null)return ok;
   gl=cv.getContext('webgl2',{premultipliedAlpha:true,antialias:true});if(!gl)return gl=null,false;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};prog=gl.createProgram();
@@ -38,8 +40,7 @@ void main(){if(v.x<.001||v.x>.999||v.y<.0006||v.y>.9994)discard;if(v.y>.3458&&x.
   gl.useProgram(prog);['r','c'].forEach(n=>L[n]=gl.getUniformLocation(prog,n));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());[['a',0],['u',8]].forEach(([n,o])=>{const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,16,o)});
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  art=picture(gl,0,img);if(!art)return gl=null,false;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);return ok=true;
 };
 // the drawing is 533.4 x 892: its stem runs left of x 243, its curl hangs down to y 268

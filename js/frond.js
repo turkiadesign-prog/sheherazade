@@ -21,7 +21,7 @@ const clamp=t=>Math.max(0,Math.min(1,t)), io=t=>(t=clamp(t),t*t*t*(t*(6*t-15)+10
 const cols=2*M+1, strip=(N+1)*cols, verts=new Float32Array((strip+EYE.length)*4), idx=[];
 for(let i=0;i<N;i++)for(let j=0;j<cols-1;j++){const a=i*cols+j,b=a+cols;idx.push(a,b,a+1,a+1,b,b+1)}
 for(let i=1;i<EYE.length;i++)idx.push(strip,strip+i,strip+(i%(EYE.length-1))+1);
-let gl,cv,R,W=0,H=0,left=0,top=0,k=1,seen=false,raf=0,last=0,t=0,made;
+let gl,cv,R,W=0,H=0,left=0,top=0,k=1,seen=false,raf=0,last=0,t=0,made,art,tries=0,checked=0;
 const make=async()=>{
   try{await img.decode()}catch(e){return false}
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');gl=cv.getContext('webgl2',{premultipliedAlpha:true,antialias:true});if(!gl)return false;
@@ -33,9 +33,8 @@ precision highp float;in vec2 v;uniform sampler2D t;out vec4 o;void main(){if(v.
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;gl.useProgram(p);R=gl.getUniformLocation(p,'r');
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());[['a',0],['u',8]].forEach(([n,o])=>{const l=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,16,o)});
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);box.append(cv);size();return true;
+  art=picture(gl,0,img,Math.max(800,Math.round(box.offsetWidth*Math.min(devicePixelRatio||1,2)*1.3)));if(!art)return false;
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);cv.addEventListener('webglcontextlost',()=>drop(true));box.append(cv);size();checked=t;return true;
 };
 const size=()=>{if(!cv||!band.clientWidth)return;const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;k=box.offsetWidth/543;left=box.offsetWidth*.14;top=box.offsetHeight*.04;cv.width=Math.round(W*d);cv.height=Math.round(H*d)};
 const paint=()=>{
@@ -56,7 +55,15 @@ const paint=()=>{
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(R,W,H);
   gl.bufferData(gl.ARRAY_BUFFER,verts,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);band.classList.add('live');
 };
-const loop=now=>{if(!seen||off.matches){raf=0;last=0;return}t+=last?Math.min(.04,(now-last)/1000):0;last=now;paint();raf=requestAnimationFrame(loop)};
-new IntersectionObserver(async([e])=>{seen=e.isIntersecting;if(!seen||off.matches)return;made??=make();if(await made&&seen&&!raf){size();raf=requestAnimationFrame(loop)}},{threshold:.06}).observe(box);
+// back to the still drawing: when the phone takes the memory away, or when the visitor has gone to another page
+const drop=again=>{
+  cancelAnimationFrame(raf);raf=0;last=0;band.classList.remove('live');const old=gl, c=cv;gl=cv=art=made=undefined;
+  c?.remove();if(!again)old?.getExtension('WEBGL_lose_context')?.loseContext();
+  if(again&&seen&&tries++<3)setTimeout(run,900);
+};
+const run=async()=>{if(!seen||off.matches||document.hidden)return;const m=made??=make();if(!await m){if(made===m){cv?.remove();gl?.getExtension('WEBGL_lose_context')?.loseContext();gl=cv=undefined}return}if(made===m&&seen&&!raf){size();raf=requestAnimationFrame(loop)}};
+const loop=now=>{if(!seen||off.matches){raf=0;last=0;return}if(t>checked+4){checked=t;if(!picture.good(gl,art))return drop(true)}t+=last?Math.min(.04,(now-last)/1000):0;last=now;paint();raf=requestAnimationFrame(loop)};
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)run();else if(!box.offsetWidth&&gl)drop()},{threshold:.06}).observe(box);
+document.addEventListener('visibilitychange',()=>{checked=-9;run()});
 new ResizeObserver(size).observe(box);off.addEventListener('change',()=>band.classList.remove('live'));
 })();

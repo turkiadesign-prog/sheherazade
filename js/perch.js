@@ -7,8 +7,7 @@ const img=box.querySelector('img'), off=matchMedia('(prefers-reduced-motion:redu
 // outline that lifts the bird off the branch, drawn through empty space; only the legs cross it, and they never move
 const BIRD=[[60,300],[72,190],[155,110],[225,75],[320,75],[385,112],[424,140],[438,190],[436,222],[424,262],[398,300],[440,312],[490,335],[532,372],[530,390],[470,365],[404,348],[392,380],[414,440],[420,500],[408,560],[372,618],[330,655],[292,680],[262,694],[236,706],[205,738],[182,772],[168,835],[150,890],[136,950],[112,1024],[60,1024],[-5,1004],[-5,955],[30,870],[66,802],[30,800],[40,735],[72,640],[98,555],[136,476],[208,418],[230,372],[150,368],[80,340]];
 let gl,cv,U={},seen=false,raf=0,last=0;
-const tex=(unit,src)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+let art,made,tries=0,checked=0;
 const make=async()=>{
   try{await img.decode()}catch(e){return false}
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');gl=cv.getContext('webgl2',{premultipliedAlpha:true,antialias:false});if(!gl)return false;
@@ -45,9 +44,9 @@ void main(){
 }`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.warn(gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]));return false}
   gl.useProgram(p);['pad','art','cut','sway','nod','lean','head','crest','tail','breath','lid','time'].forEach(n=>U[n]=gl.getUniformLocation(p,n));
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);tex(0,img);
-  const m=document.createElement('canvas');m.width=939;m.height=1212;const x=m.getContext('2d');x.beginPath();BIRD.forEach(([a,b],i)=>i?x.lineTo(a+19.64,b+19.64):x.moveTo(a+19.64,b+19.64));x.fill();tex(1,m);
-  gl.uniform1i(U.art,0);gl.uniform1i(U.cut,1);gl.uniform1f(U.pad,PAD);box.append(cv);return true;
+  art=picture(gl,0,img,Math.max(1200,Math.round(box.clientWidth*Math.min(devicePixelRatio||1,3)*1.3)));if(!art)return false;
+  const m=document.createElement('canvas');m.width=939;m.height=1212;const x=m.getContext('2d');x.beginPath();BIRD.forEach(([a,b],i)=>i?x.lineTo(a+19.64,b+19.64):x.moveTo(a+19.64,b+19.64));x.fill();if(!picture(gl,1,m))return false;
+  gl.uniform1i(U.art,0);gl.uniform1i(U.cut,1);gl.uniform1f(U.pad,PAD);cv.addEventListener('webglcontextlost',()=>drop(true));box.append(cv);checked=t;return true;
 };
 // a movement never starts or stops suddenly: the target is smoothed first, then followed without overshoot
 const part=(s,x=0)=>({to:x,m:x,x,v:0,s}), P={head:part(2.6),lean:part(2),crest:part(2.2),tail:part(2.3),nod:part(1.5)};
@@ -79,9 +78,17 @@ const paint=()=>{
   for(const k in set)gl.uniform1f(U[k],set[k]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);box.classList.add('live');
 };
-const loop=ms=>{if(!seen||off.matches){raf=0;last=0;return}live(Math.min(.04,last?(ms-last)/1000:.016));last=ms;paint();raf=requestAnimationFrame(loop)};
-let made;new IntersectionObserver(async([e])=>{seen=e.isIntersecting;if(!seen||off.matches)return;made??=make();if(await made&&seen&&!raf)raf=requestAnimationFrame(loop)}).observe(box);
+// back to the still drawing: when the phone takes the memory away, or when the visitor has gone to another page
+const drop=again=>{
+  cancelAnimationFrame(raf);raf=0;last=0;box.classList.remove('live');const old=gl, c=cv;gl=cv=art=made=undefined;
+  c?.remove();if(!again)old?.getExtension('WEBGL_lose_context')?.loseContext();
+  if(again&&seen&&tries++<3)setTimeout(run,900);
+};
+const run=async()=>{if(!seen||off.matches||document.hidden)return;const m=made??=make();if(!await m){if(made===m){cv?.remove();gl?.getExtension('WEBGL_lose_context')?.loseContext();gl=cv=undefined}return}if(made===m&&seen&&!raf)raf=requestAnimationFrame(loop)};
+const loop=ms=>{if(!seen||off.matches){raf=0;last=0;return}if(t>checked+4){checked=t;if(!picture.good(gl,art))return drop(true)}live(Math.min(.04,last?(ms-last)/1000:.016));last=ms;paint();raf=requestAnimationFrame(loop)};
+new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)run();else if(!box.offsetWidth&&gl)drop()}).observe(box);
+document.addEventListener('visibilitychange',()=>{checked=-9;run()});
 off.addEventListener('change',()=>box.classList.remove('live'));
 addEventListener('pointermove',e=>{if(!seen||e.pointerType==='touch')return;const r=box.getBoundingClientRect(), x=e.clientX-(r.left+r.width*(twin?.63:.37)), y=e.clientY-(r.top+r.height*.27);lookTo=Math.max(-.045,Math.min(.05,Math.atan2(y,Math.max(160,Math.abs(x)))*.09));lookT=t},{passive:true});
-box.addEventListener('click',()=>{if(made)play('crest')});
+box.addEventListener('click',()=>{if(raf)play('crest')});
 });
