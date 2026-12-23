@@ -39,14 +39,14 @@ precision highp float;in vec2 v;uniform sampler2D t;out vec4 o;void main(){if(v.
 const size=()=>{if(!cv||!band.clientWidth)return;const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;k=box.offsetWidth/543;left=box.offsetWidth*.14;top=box.offsetHeight*.04;cv.width=Math.round(W*d);cv.height=Math.round(H*d)};
 const paint=()=>{
   // on arrival the curl rolls up from half open; afterwards it opens and closes a little, like breathing
-  const roll=.55+.45*io((t-.2)/3.4), breath=io((t-2.6)/3)*(.5-.5*Math.cos((t-2.6)*.62)), wind=.6*Math.sin(t*.61)+.4*Math.sin(t*1.03+1.2);
+  const roll=.55+.45*io((t-.2)/3.4), breath=io((t-2.6)/3)*(.5-.5*Math.cos((t-2.6)*.78)), wind=.6*Math.sin(t*.72)+.4*Math.sin(t*1.16+1.2), wide=band.clientWidth>860, sway=wide?.115:.082, wave=wide?2.7:2.9, curl=wide?.58:.46;
   let x=left+S[0][0]*k, y=top+S[0][1]*k, a=0, prev=0, o=0;
   for(let i=0;i<=N;i++){
     let next=prev;const s=i/N;
-    if(i<N){let f=1;if(i>U){const r=(i-U)/(N-U);f=roll+(1-roll)*.35*(1-r)-.13*breath*(.35+.65*r)}a+=turn[i]*f;next=a+.034*wind*Math.min(1,i/U)**1.6+.013*Math.sin(t*1.1-s*8)*s}
+    if(i<N){let f=1;if(i>U){const r=(i-U)/(N-U);f=roll+(1-roll)*.35*(1-r)-curl*breath*(.35+.65*r)}a+=turn[i]*f;next=a+sway*wind*Math.min(1,i/U)**1.6+.034*Math.sin(t*1.2-s*8)*s}
     const an=i?i<N?(prev+next)/2:prev:next, nx=Math.sin(an), ny=-Math.cos(an), rx=Math.sin(ang[i]), ry=-Math.cos(ang[i]);
     const calm=1-io((i/U-.74)/.3); // the leaves wave one after the other up the stem; the thick curl does not
-    for(let j=0;j<cols;j++){const e=(j-M)/M, d=e<0?e*S[i][3]:e*S[i][2], w=calm*e*e*(5.5*Math.sin(t*1.25-s*17+(e<0?1.6:0))+2.5*Math.sin(t*.7+s*26));
+    for(let j=0;j<cols;j++){const e=(j-M)/M, d=e<0?e*S[i][3]:e*S[i][2], w=calm*e*e*wave*(5.5*Math.sin(t*1.45-s*17+(e<0?1.6:0))+2.5*Math.sin(t*.85+s*26));
       verts[o++]=x+(nx*d+Math.cos(an)*w)*k;verts[o++]=y+(ny*d+Math.sin(an)*w)*k;verts[o++]=(S[i][0]+rx*d)/543;verts[o++]=(S[i][1]+ry*d)/1828}
     if(i<N){x+=Math.cos(next)*ds*k;y+=Math.sin(next)*ds*k;prev=next}
   }
