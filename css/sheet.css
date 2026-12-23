@@ -1,0 +1,17 @@
+/* A4 allergen and nutrition sheets, used on the site and for the PDF */
+.a4{box-sizing:border-box;width:210mm;height:297mm;position:relative;overflow:hidden;background:#9EBDC9;color:#161536;font:7.7pt/1.32 Quirino,Georgia,serif;letter-spacing:.03em;text-align:left;padding:11mm 12mm 0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.a4 *{box-sizing:border-box;margin:0;-webkit-text-stroke:0!important}
+.a4 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7mm;padding-bottom:5mm}
+.a4 .top svg{width:56mm;height:auto;display:block;color:#161536}.a4 .top img{height:33mm;width:auto;display:block}
+.a4 .top strong{display:block;font-weight:400;font-size:12.5pt;line-height:1.15;text-transform:uppercase;letter-spacing:.08em;margin-top:3.5mm}
+.a4 .top p{font-size:7.7pt;line-height:1.45}
+.a4 .mini{display:flex;justify-content:space-between;align-items:center;padding-bottom:4mm;text-transform:uppercase;letter-spacing:.12em}.a4 .mini svg{width:34mm;height:auto;display:block}
+.a4 .g{display:grid;grid-template-columns:minmax(0,1fr) 31mm 17mm repeat(6,9.6mm);column-gap:1.6mm}
+.a4 .th{background:#63571C;color:#ECF2F4;margin:0 -12mm;padding:1.7mm 12mm;align-items:end;font-size:6.9pt;line-height:1.15}
+.a4 .g>:nth-child(n+3){text-align:right}
+.a4 h2{font:400 14pt/1 Quirino,Georgia,serif;text-transform:uppercase;letter-spacing:.09em;text-align:center;padding:4.2mm 0 2.6mm;color:#161536}
+.a4 .tr{border-top:.25mm solid #16153655;padding:1.15mm 0 1.25mm}.a4 h2+.tr{border-top-color:#161536}
+.a4 h3{font:400 8.6pt/1.25 Quirino,Georgia,serif;text-transform:uppercase;letter-spacing:.08em}.a4 h3 span{text-transform:none;letter-spacing:.03em;font-size:7.7pt;margin-left:1.6mm}
+.a4 b{font-weight:400;border-bottom:.2mm solid}.a4 .al{color:#161536}.a4 em{display:block;font-style:normal;background:#7D4F29;color:#ECF2F4;padding:.4mm 1.2mm .6mm;margin-top:.7mm}
+.a4 .ft{position:absolute;left:12mm;right:12mm;bottom:6mm;display:flex;justify-content:space-between}
+.a4 .last{position:absolute;left:0;right:0;font-size:15pt;line-height:1;text-transform:uppercase;letter-spacing:0;color:#63571C}.a4 .last span{position:absolute;transform:translate(-50%,-50%)}
