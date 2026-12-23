@@ -132,10 +132,8 @@ body[data-v=story]{background:var(--indigo) url(../img/paper.webp) 0 0/205px;--g
 @media(max-width:860px){.perch{width:min(94%,460px);margin-left:-1%}}
 @media(max-width:679px){.told{margin-top:0;font-size:19px;line-height:1.42;text-wrap:balance}.told span{display:inline;white-space:normal}.told h1{font-size:17.5px;margin-bottom:1.5em}.told p{margin-bottom:1.42em}.told p.up{font-size:16px;line-height:1.6}.spell.st{width:min(74vw,430px);height:200px;margin:52px auto 20px;font-size:16px}}
 
-/* allergens and nutrition: A4 sheets on a computer, a simple list on phones */
+/* allergens and nutrition: the same simple list on every screen */
 #sheets{display:none}
-@media(min-width:900px){.nut.nut{background:none;color:var(--pale)}.nut .nh,.nut #nut-list{display:none}.nut .nbar{background:var(--olive);border:0;position:static}.nut .nbar .secs button:hover,.nut .nbar .lang button:hover{color:var(--mist)}
- #sheets{display:grid;justify-items:center;gap:36px;padding:28px 0 90px}.a4{box-shadow:0 10px 34px #0005}}
 .nut{background:var(--mist);color:var(--indigo)}
 .nut *{-webkit-text-stroke:0!important}
 .nh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;padding:clamp(44px,6vw,84px) var(--in) 32px}
@@ -248,7 +246,7 @@ body[data-v=home] .nav *{-webkit-text-stroke:0}
 .lang [aria-pressed=true]{background-size:calc(100% - 24px) 1px;background-position-x:12px}.home span{max-width:none}
 .nav{grid-template-columns:1.5fr repeat(5,minmax(0,1fr))}@media(max-width:860px){.nav{grid-template-columns:1fr auto auto}.tongue{position:static;align-self:start;height:44px;font-size:14px;gap:5px}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media(max-width:899px){
+@media all{
  .nd.nd{grid-template-columns:minmax(0,1fr);gap:0;max-width:640px;margin:0 auto}.nsec{padding-block:34px}.nsec h2{margin-bottom:18px}
  .nh{padding:36px var(--in) 22px}.nh p{font-size:16px;line-height:1.5}
  details{border-top:1px solid #16153655;padding:13px 0}details:last-child{border-bottom:1px solid #16153655}
@@ -345,3 +343,6 @@ body[data-v=contact]{background:var(--cinnamon) url(../img/paper.webp) 0 0/205px
 /* tablets and computers: the bird frame is a real picture, so it can be tried again if it fails to load */
 .art-f{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none}
 @media(min-width:701px){.frame{background:none}}@media(max-width:700px){.art-f{display:none}}
+/* on tablets and computers the allergens list and its title share one column in the middle */
+@media(min-width:701px){.nh.nh{grid-template-columns:minmax(0,1fr);max-width:calc(640px + 2*var(--pad));margin:0 auto;padding:clamp(44px,5vw,64px) var(--pad) 30px}.nh.nh img{display:none}summary{cursor:pointer}@media(hover:hover){summary:hover h3{color:var(--cinnamon)}}}
+@media(min-width:701px){.nh .big-t{font-size:clamp(50px,5.6vw,58px)}}

@@ -73,11 +73,10 @@ const drawNut=()=>{
   $('nut-h').textContent=NUT[lang][0];$('nut-p').textContent=NUT[lang][1];
   $('nut-secs').innerHTML=NUTRITION.map((s,i)=>`<button type="button" data-n="${i}">${s[l]}</button>`).join('');
   $('nut-list').innerHTML=NUTRITION.map((s,i)=>`<section class="nsec" id="nut-${i}"><h2>${s[l]}</h2><div class="nd">${s[2].map(d=>nutritionDish(d,l)).join('')}</div></section>`).join('');
-  if(innerWidth>=900)nutritionSheets($('sheets'),l,'img/');
 };
 document.querySelector('.nut').addEventListener('click',e=>{
   const b=e.target.closest('[data-n]');
-  if(b)(innerWidth>=900?$('sheet-'+b.dataset.n):$('nut-'+b.dataset.n)).scrollIntoView();
+  if(b)$('nut-'+b.dataset.n).scrollIntoView();
 });
 
 /* reservations */
