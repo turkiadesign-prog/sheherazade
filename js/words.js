@@ -36,5 +36,5 @@ const WORDS={
   'Pause the video':'Opreste filmul',
   'A Sheherazade plate with the hoopoe illustration on a white tablecloth':'O farfurie Sheherazade cu pupaza ilustrata, pe o fata de masa alba','Engraved hoopoe on a fig and magnolia branch':'Pupaza gravata pe o ramura cu smochine si magnolie',
   'Engraved hoopoe on a branch with a magnolia flower':'Pupaza gravata pe o ramura cu o floare de magnolie','Two peacocks facing each other in a leaf emblem':'Doi pauni fata in fata, intr-o emblema de frunze','A Sheherazade porcelain plate':'O farfurie de portelan Sheherazade',
-  'Sheherazade menu':'Meniul Sheherazade','food menu sections':'sectiunile meniului','Previous page':'Pagina anterioara','Next page':'Pagina urmatoare','Sections':'Sectiuni','Language':'Limba','Site navigation':'Navigare','Photos of the restaurant and the food':'Fotografii cu restaurantul si mancarea','A phone number we can call back':'Un numar la care te putem suna'
+  'Sheherazade menu':'Meniul Sheherazade','food menu sections':'sectiunile meniului','Previous page':'Pagina anterioara','Back to top':'Inapoi sus','Next page':'Pagina urmatoare','Sections':'Sectiuni','Language':'Limba','Site navigation':'Navigare','Photos of the restaurant and the food':'Fotografii cu restaurantul si mancarea','A phone number we can call back':'Un numar la care te putem suna'
 };
