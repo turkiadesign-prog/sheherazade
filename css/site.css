@@ -340,3 +340,4 @@ body[data-v=contact]{background:var(--cinnamon) url(../img/paper.webp) 0 0/205px
 @media(min-width:861px){.foot svg{color:#0a091f}}
 /* one sheet of paper texture over the ground and the logo, under the text */
 .foot::before{content:"";position:absolute;inset:0;z-index:1;background:url(../img/paper.webp) 0 0/205px;pointer-events:none}.foot .cols,.foot .legal{position:relative;z-index:2}
+@media(max-width:860px){.frond{left:-20vw}}
